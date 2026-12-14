@@ -20,7 +20,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 <header><h1>AAMIR <span>AI STUDIO</span></h1><div class="tag">DREAM • WORK • SUCCEED</div></header>
 <main>
 <div class="card">
-<label>Hugging Face Space URL (مثال: https://username-aamir-ai-studio.hf.space)</label>
+<label>Video کے لیے Hugging Face Space URL (تصویر کے لیے ضروری نہیں)</label>
 <input id="space" placeholder="https://...hf.space">
 <label>HF Token (صرف آپ کے فون میں رہے گا، save نہیں ہوگا)</label>
 <input id="token" type="password" placeholder="hf_...">
@@ -42,7 +42,18 @@ let kind='image';
 function mode(k){kind=k;tabImg.classList.toggle('on',k==='image');tabVid.classList.toggle('on',k==='video')}
 async function generate(){
   const base=space.value.trim().replace(/\/$/,''), st=status, res=result;
-  if(!base){st.textContent='پہلے Space URL لکھیں';return}
+  if(kind==='image'){
+    if(!prompt.value.trim()){st.textContent='پہلے Prompt لکھیں';return}
+    const dims={'9:16':[576,1024],'16:9':[1024,576],'1:1':[768,768]}[aspect.value];
+    const seed=Math.floor(Math.random()*1000000);
+    const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt.value)+'?width='+dims[0]+'&height='+dims[1]+'&seed='+seed;
+    st.textContent='⏳ تصویر بن رہی ہے...';res.innerHTML='';
+    const img=new Image();
+    img.onload=()=>{res.innerHTML='';res.appendChild(img);st.innerHTML='✅ تیار ہے! <a style="color:#d4af37" href="'+url+'" download target="_blank">Download</a>'};
+    img.onerror=()=>{st.textContent='❌ مفت حد پوری ہو گئی ہوگی، ایک منٹ بعد دوبارہ کوشش کریں'};
+    img.src=url;return;
+  }
+  if(!base){st.textContent='ویڈیو کے لیے پہلے Space URL لکھیں (backend جلد آئے گا)';return}
   st.textContent='⏳ بن رہا ہے، قطار لگ سکتی ہے...';res.innerHTML='';
   const fn=kind==='image'?'generate_image':'generate_video';
   const data=kind==='image'?[prompt.value,aspect.value]:[prompt.value,aspect.value,null];
